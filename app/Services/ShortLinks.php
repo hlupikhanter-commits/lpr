@@ -2,7 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\{Poll, ShortLink};
+use App\Models\Poll;
+use App\Models\ShortLink;
 use App\Support\PollTime;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 class ShortLinks
 {
     public const PATTERN = '[A-Za-z0-9_-]{11}';
+
     private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
 
     public function create(Poll $poll, array $data): ShortLink
@@ -37,6 +39,7 @@ class ShortLinks
         for ($i = 0; $i < 11; $i++) {
             $code .= self::ALPHABET[random_int(0, 63)];
         }
+
         return $code;
     }
 

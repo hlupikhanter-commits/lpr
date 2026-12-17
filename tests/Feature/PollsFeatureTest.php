@@ -2,11 +2,20 @@
 
 namespace Tests\Feature;
 
-use App\Models\{ApiToken, AuditEntry, Category, Poll, PollResponse, ShortLink, User};
-use App\Services\{Participation, PollStatistics, ShortLinks};
+use App\Models\ApiToken;
+use App\Models\AuditEntry;
+use App\Models\Category;
+use App\Models\Poll;
+use App\Models\PollResponse;
+use App\Models\ShortLink;
+use App\Models\User;
+use App\Services\Participation;
+use App\Services\PollStatistics;
+use App\Services\ShortLinks;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\{DB, Hash};
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Cookie;
 use Tests\TestCase;
@@ -55,8 +64,7 @@ class PollsFeatureTest extends TestCase
     private function pollData(Poll $poll): array
     {
         return $poll->only(['title', 'description', 'category_id']) + [
-            'questions' => $poll->questions->map(fn ($question) =>
-                $question->only(['id', 'type', 'text', 'required']) +
+            'questions' => $poll->questions->map(fn ($question) => $question->only(['id', 'type', 'text', 'required']) +
                 ['options' => $question->options->map->only(['id', 'text'])->all()]
             )->all(),
         ];
@@ -71,6 +79,7 @@ class PollsFeatureTest extends TestCase
     {
         preg_match('/name="form_token" value="([a-f0-9]{64})"/', $response->getContent(), $matches);
         $this->assertNotEmpty($matches, 'Токен формы не отобразился.');
+
         return $matches[1];
     }
 
@@ -87,6 +96,7 @@ class PollsFeatureTest extends TestCase
             $poll = $poll->fresh(['questions.options']);
             $link = $link->fresh();
             $service = app(Participation::class);
+
             return $service->store($poll, $link, $values, $service->snapshot($poll), $meta + [
                 'browser_hash' => bin2hex(random_bytes(32)), 'form_hash' => bin2hex(random_bytes(32)),
                 'ip' => '192.0.2.12', 'user_agent' => 'Test agent', 'submitted_at' => now(),
@@ -217,7 +227,7 @@ class PollsFeatureTest extends TestCase
         $this->post("/admin/polls/$poll->id/copy")->assertSessionHas('notice');
         $copy = Poll::where('title', $poll->title.' (копия 2)')->firstOrFail();
         $this->assertSame('draft', $copy->status);
-        $this->assertSame(['Футбол','Волейбол','Теннис'], $copy->questions()->first()->options()->pluck('text')->all());
+        $this->assertSame(['Футбол', 'Волейбол', 'Теннис'], $copy->questions()->first()->options()->pluck('text')->all());
         $this->assertSame(0, $copy->links()->count());
     }
 
@@ -386,8 +396,8 @@ class PollsFeatureTest extends TestCase
 
         $this->withToken($secret)->getJson("/api/polls/$poll->id/stats")->assertOk()
             ->assertJsonPath('poll.responses_count', 1)->assertJsonPath('questions.0.options.0.percent', 100)
-            ->assertJsonStructure(['poll' => ['id','title','status','responses_count'],
-                'questions' => [['id','type','text','answered','options' => [['id','text','count','percent']]]]]);
+            ->assertJsonStructure(['poll' => ['id', 'title', 'status', 'responses_count'],
+                'questions' => [['id', 'type', 'text', 'answered', 'options' => [['id', 'text', 'count', 'percent']]]]]);
         $token->update(['revoked_at' => now()]);
         $this->getJson("/api/polls/$poll->id/stats")->assertUnauthorized();
     }

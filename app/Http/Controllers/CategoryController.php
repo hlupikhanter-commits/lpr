@@ -33,6 +33,7 @@ class CategoryController extends Controller
             if ($count === 0) {
                 $category->delete();
             }
+
             return $count;
         }, 3);
 

@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
-use App\Models\{Answer, Poll, PollResponse};
-use App\Support\{PollTime, ResponseFilters};
+use App\Models\Answer;
+use App\Models\Poll;
+use App\Models\PollResponse;
+use App\Support\PollTime;
+use App\Support\ResponseFilters;
 
 class ResponseExport
 {
@@ -12,6 +15,7 @@ class ResponseExport
         if (! $answer->answered) {
             return '';
         }
+
         return $answer->text_value ?? $answer->scale_value ??
             $answer->choices->map(fn ($choice) => $choice->pivot->option_text)->implode(' | ');
     }
@@ -40,6 +44,7 @@ class ResponseExport
                     if ($answer->question_text !== $question->text) {
                         return $answer->question_text."\n".$value;
                     }
+
                     return $value;
                 });
 
@@ -67,6 +72,7 @@ class ResponseExport
             if (is_string($value) && preg_match('/^(?:[\t\r\n]|[\s\x{FEFF}]*[=+@-])/u', $value)) {
                 return "'".$value;
             }
+
             return $value;
         }, $fields);
 

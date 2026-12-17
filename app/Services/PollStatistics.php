@@ -97,6 +97,7 @@ class PollStatistics
         foreach (array_slice($order, 0, $missing) as $position) {
             $whole[$position]++;
         }
+
         return $whole;
     }
 

@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
-use App\Models\{Poll, Question};
+use App\Models\Poll;
+use App\Models\Question;
 use App\Support\PollTime;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\{Cache, DB};
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PollEditor
@@ -28,6 +30,7 @@ class PollEditor
                 $poll->update($attributes);
             }
             $this->syncQuestions($poll, $questions);
+
             return $poll;
         }, 3);
     }
@@ -196,10 +199,11 @@ class PollEditor
                     $new->options()->create($option->only(['text', 'position']));
                 }
             }
+
             return $copy;
         }, 3));
     }
-    
+
     private function reject(string $path, string $message): never
     {
         throw ValidationException::withMessages([$path => $message]);

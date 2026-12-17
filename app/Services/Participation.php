@@ -3,15 +3,19 @@
 namespace App\Services;
 
 use App\Http\Requests\SubmissionRequest;
-use App\Models\{Poll, PollResponse, ShortLink};
+use App\Models\Poll;
+use App\Models\PollResponse;
+use App\Models\ShortLink;
 use App\Support\PollTime;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Cookie, DB};
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class Participation
 {
     public const COOKIE = 'poll_browser';
+
     public const SECONDS_PER_QUESTION = 5;
 
     public function browser(Request $request): string
@@ -134,6 +138,7 @@ class Participation
 
         $link->increment('responses_count');
         $poll->increment('responses_count');
+
         return $response;
     }
 
@@ -182,6 +187,7 @@ class Participation
         if (PollResponse::where(['short_link_id' => $link->id, 'browser_hash' => $browser])->exists()) {
             return 'Вы уже прошли этот опрос';
         }
+
         return null;
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,8 +48,7 @@ class PollRequest extends FormRequest
 
     public function withValidator(Validator $validator): void
     {
-        $isType = static fn (array $types) => static fn (Fluent $data, mixed $question) =>
-            $question instanceof Fluent && in_array($question->type, $types, true);
+        $isType = static fn (array $types) => static fn (Fluent $data, mixed $question) => $question instanceof Fluent && in_array($question->type, $types, true);
 
         $validator->sometimes('questions.*.options', ['required', 'array', 'list', 'min:2', 'max:6'], $isType(['single', 'multiple']));
         $validator->sometimes('questions.*.options', ['prohibited'], $isType(['text', 'scale']));

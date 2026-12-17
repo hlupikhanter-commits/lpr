@@ -1,9 +1,13 @@
 <?php
 
-use App\Http\Controllers\{
-    AuditController, AuthController, CategoryController, LinkController, PollController,
-    PublicPollController, ReportController, TokenController
-};
+use App\Http\Controllers\AuditController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\LinkController;
+use App\Http\Controllers\PollController;
+use App\Http\Controllers\PublicPollController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\TokenController;
 use App\Services\ShortLinks;
 use Illuminate\Support\Facades\Route;
 

@@ -14,6 +14,7 @@ class ResponseFilters
         if (isset($filters['to'])) {
             $query->where($column, '<', PollTime::local($filters['to'])->addDay());
         }
+
         return $query;
     }
 
@@ -25,6 +26,7 @@ class ResponseFilters
         if (! empty($filters['suspicious'])) {
             $query->where('suspicious', true);
         }
+
         return self::dates($query, $filters, 'submitted_at');
     }
 }

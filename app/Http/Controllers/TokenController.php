@@ -36,6 +36,7 @@ class TokenController extends Controller
                 $token->update(['revoked_at' => now()]);
             }
         }, 3);
+
         return back()->with('notice', 'Токен отозван.');
     }
 }

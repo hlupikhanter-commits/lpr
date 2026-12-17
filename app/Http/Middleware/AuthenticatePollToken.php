@@ -20,6 +20,7 @@ class AuthenticatePollToken
         }
 
         $request->attributes->set('token_id', $token->id);
+
         return $next($request);
     }
 }

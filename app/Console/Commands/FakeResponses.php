@@ -2,8 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Models\{Poll, ShortLink};
-use App\Services\{Participation, ShortLinks};
+use App\Models\Poll;
+use App\Models\ShortLink;
+use App\Services\Participation;
+use App\Services\ShortLinks;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +22,7 @@ class FakeResponses extends Command
         $poll = $pollId ? Poll::find($pollId) : null;
         if (! $poll || ! $count || ! $poll->questions()->exists()) {
             $this->error('Укажите ID существующего опроса с вопросами и положительное число прохождений.');
+
             return self::FAILURE;
         }
 
@@ -30,6 +33,7 @@ class FakeResponses extends Command
         }
 
         $this->info("Добавлено прохождений: {$count}. Код ссылки: {$link->code}.");
+
         return self::SUCCESS;
     }
 

@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\LinkRequest;
-use App\Models\{Poll, ShortLink};
+use App\Models\Poll;
+use App\Models\ShortLink;
 use App\Services\ShortLinks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,7 @@ class LinkController extends Controller
     public function store(LinkRequest $request, Poll $poll, ShortLinks $links)
     {
         $link = $links->create($poll, $request->validated());
+
         return to_route('links.index', $poll)->with([
             'notice' => 'Короткая ссылка создана.',
             'created_link' => route('public.poll', $link->code),

@@ -40,6 +40,7 @@ class AuthController extends Controller
             RateLimiter::clear($key);
             $request->session()->regenerate();
             $this->logSession($request, 'login');
+
             return redirect()->intended(route('polls.index'));
         });
     }
@@ -50,6 +51,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login');
     }
 

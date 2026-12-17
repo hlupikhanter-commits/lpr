@@ -2,11 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\{Category, Poll, User};
-use App\Services\{PollEditor, ShortLinks};
+use App\Models\Category;
+use App\Models\Poll;
+use App\Models\User;
+use App\Services\PollEditor;
+use App\Services\ShortLinks;
 use App\Support\PollTime;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\{DB, Hash};
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -40,6 +44,7 @@ class DatabaseSeeder extends Seeder
 
                 $questions = array_map(function (array $question) {
                     $question['options'] = array_map(fn (string $text) => ['text' => $text], $question['options'] ?? []);
+
                     return $question;
                 }, $row['questions']);
                 $editor->syncQuestions($poll, $questions);

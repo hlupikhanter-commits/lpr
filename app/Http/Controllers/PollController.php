@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\{PollIndexRequest, PollRequest};
-use App\Models\{Category, Poll};
+use App\Http\Requests\PollIndexRequest;
+use App\Http\Requests\PollRequest;
+use App\Models\Category;
+use App\Models\Poll;
 use App\Services\PollEditor;
-use App\Support\PollTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -72,8 +73,7 @@ class PollController extends Controller
     private function form(Poll $poll)
     {
         $poll->load('questions.options');
-        $questions = $poll->questions->map(fn ($question) =>
-            $question->only(['id', 'type', 'text', 'required', 'min_choices', 'max_choices', 'scale_max']) +
+        $questions = $poll->questions->map(fn ($question) => $question->only(['id', 'type', 'text', 'required', 'min_choices', 'max_choices', 'scale_max']) +
             ['options' => $question->options->map->only(['id', 'text'])->all()]
         )->all();
 
@@ -87,12 +87,14 @@ class PollController extends Controller
     public function store(PollRequest $request, PollEditor $editor)
     {
         $poll = $editor->save($request->validated(), null);
+
         return to_route('polls.show', $poll)->with('notice', 'Опрос создан.');
     }
 
     public function update(PollRequest $request, Poll $poll, PollEditor $editor)
     {
         $editor->save($request->validated(), $poll);
+
         return to_route('polls.show', $poll)->with('notice', 'Опрос обновлён.');
     }
 
@@ -100,6 +102,7 @@ class PollController extends Controller
     {
         $request->attributes->set('audit_action', 'publish');
         $editor->transition($poll, 'published');
+
         return to_route('polls.show', $poll)->with('notice', 'Опрос опубликован.');
     }
 
@@ -107,18 +110,21 @@ class PollController extends Controller
     {
         $request->attributes->set('audit_action', 'close');
         $editor->transition($poll, 'closed');
+
         return to_route('polls.show', $poll)->with('notice', 'Опрос закрыт.');
     }
 
     public function copy(Request $request, Poll $poll, PollEditor $editor)
     {
         $request->attributes->set('audit_action', 'copy');
+
         return to_route('polls.show', $editor->copy($poll))->with('notice', 'Копия опроса создана.');
     }
 
     public function destroy(Poll $poll)
     {
         DB::transaction(fn () => Poll::lockForUpdate()->findOrFail($poll->id)->delete(), 3);
+
         return to_route('polls.index')->with('notice', 'Опрос удалён.');
     }
 }

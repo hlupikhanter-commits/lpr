@@ -2,12 +2,20 @@
 
 namespace App\Providers;
 
-use App\Models\{ApiToken, Category, Poll, PollOption, PollResponse, Question, ShortLink, User};
+use App\Models\ApiToken;
+use App\Models\Category;
+use App\Models\Poll;
+use App\Models\PollOption;
+use App\Models\PollResponse;
+use App\Models\Question;
+use App\Models\ShortLink;
 use App\Observers\AuditObserver;
 use App\Policies\AdminPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Gate, RateLimiter, URL};
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider

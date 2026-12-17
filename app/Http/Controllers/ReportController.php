@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ReportRequest;
-use App\Models\{Poll, PollResponse};
-use App\Services\{PollStatistics, ResponseExport};
+use App\Models\Poll;
+use App\Models\PollResponse;
+use App\Services\PollStatistics;
+use App\Services\ResponseExport;
 use App\Support\ResponseFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +49,7 @@ class ReportController extends Controller
     {
         $filters = $request->safe()->except('suspicious');
         $poll->load('questions.options');
+
         return view('admin.stats', [
             'poll' => $poll,
             'filters' => $filters,

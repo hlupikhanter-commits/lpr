@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AuditRequest;
-use App\Models\{AuditEntry, User};
+use App\Models\AuditEntry;
+use App\Models\User;
 use App\Support\ResponseFilters;
 
 class AuditController extends Controller
