@@ -152,8 +152,9 @@ class Participation
 
     private function withLockedLink(string $code, callable $action): mixed
     {
-        return DB::transaction(function () use ($code, $action) {
-            $candidate = ShortLink::withTrashed()->where('code', $code)->firstOrFail();
+        $candidate = ShortLink::withTrashed()->where('code', $code)->firstOrFail();
+
+        return DB::transaction(function () use ($candidate, $action) {
             // Poll first, link second, matching the lock order used by admin mutations.
             $poll = Poll::withTrashed()->lockForUpdate()->findOrFail($candidate->poll_id);
             $link = ShortLink::withTrashed()->lockForUpdate()->findOrFail($candidate->id);
