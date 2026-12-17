@@ -8,6 +8,23 @@ use Illuminate\Validation\Validator;
 
 class PollRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $definition = $this->input('definition');
+        if (is_string($definition)) {
+            $questions = json_decode($definition, true);
+            if (is_array($questions)) {
+                array_walk_recursive($questions, function (&$value) {
+                    if (is_string($value)) {
+                        $value = trim($value);
+                        $value = $value === '' ? null : $value;
+                    }
+                });
+            }
+            $this->merge(['questions' => $questions, 'definition' => null]);
+        }
+    }
+
     public function rules(): array
     {
         return [
