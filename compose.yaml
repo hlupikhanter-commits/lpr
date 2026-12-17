@@ -1,6 +1,8 @@
 services:
   db:
-    image: mysql:8.4
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.mysql
     environment:
       MYSQL_ROOT_PASSWORD: local-root
       MYSQL_DATABASE: admin_polls
@@ -13,7 +15,6 @@ services:
       retries: 30
     volumes:
       - db-data:/var/lib/mysql
-      - ./docker/init-test.sql:/docker-entrypoint-initdb.d/10-test.sql:ro
   php:
     build:
       context: ./docker
