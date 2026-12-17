@@ -11,7 +11,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'login' => ['required', 'string', 'max:64'],
+            'login' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_]+$/D'],
             'password' => ['required', 'string', 'max:255'],
         ];
     }

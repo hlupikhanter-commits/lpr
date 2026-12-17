@@ -10,6 +10,11 @@ class PollStatistics
 {
     public function calculate(Poll $poll, array $filters): array
     {
+        return DB::transaction(fn () => $this->snapshot($poll, $filters));
+    }
+
+    private function snapshot(Poll $poll, array $filters): array
+    {
         $responses = ResponseFilters::apply($poll->responses()->getQuery()->where('excluded', false), $filters);
         if (isset($filters['question_id'], $filters['option_id'])) {
             $responses->whereExists(function ($query) use ($filters) {

@@ -8,7 +8,7 @@
         <button class="button">Создать</button>
     </form>
     <div class="card table-wrap">
-        <table><thead><tr><th>Категория</th><th class="numeric">Активные и закрытые опросы, включая черновики</th><th>Действия</th></tr></thead>
+        <table><thead><tr><th>Категория</th><th class="numeric">Опросы</th><th>Действия</th></tr></thead>
         <tbody>
             @forelse($categories as $category)
                 <tr>
