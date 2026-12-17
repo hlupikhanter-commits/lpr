@@ -34,9 +34,9 @@ class PollStatistics
             ->orderBy('scale_value')->get()->groupBy('question_id');
         $rankedTexts = (clone $answers)->join('poll_responses', 'poll_responses.id', '=', 'answers.poll_response_id')
             ->whereNotNull('text_value')->select('question_id', 'text_value')
-            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY question_id ORDER BY poll_responses.submitted_at DESC, answers.id DESC) AS row_number');
-        $texts = DB::query()->fromSub($rankedTexts, 'ranked')->where('row_number', '<=', 10)
-            ->orderBy('row_number')->get()->groupBy('question_id');
+            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY question_id ORDER BY poll_responses.submitted_at DESC, answers.id DESC) AS answer_rank');
+        $texts = DB::query()->fromSub($rankedTexts, 'ranked')->where('answer_rank', '<=', 10)
+            ->orderBy('answer_rank')->get()->groupBy('question_id');
 
         $poll->loadMissing('questions.options');
         $questions = [];
