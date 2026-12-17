@@ -22,6 +22,10 @@ class Question extends Model
     {
         return [
             'required' => 'boolean',
+            'position' => 'integer',
+            'min_choices' => 'integer',
+            'max_choices' => 'integer',
+            'scale_max' => 'integer',
         ];
     }
 
