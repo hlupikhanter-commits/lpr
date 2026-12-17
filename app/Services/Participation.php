@@ -21,7 +21,7 @@ class Participation
             $id = bin2hex(random_bytes(32));
         }
         $request->session()->put('poll_browser', $id);
-        Cookie::queue(cookie(self::COOKIE, $id, 525600, '/', null, $request->isSecure(), true, false, 'lax'));
+        Cookie::queue(cookie(self::COOKIE, $id, 525600, '/', null, config('session.secure') ?? $request->isSecure(), true, false, 'lax'));
 
         return hash('sha256', $id);
     }

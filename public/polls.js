@@ -161,6 +161,17 @@ if (publicForm) {
             return question.querySelectorAll('input:checked').length < Number(question.dataset.min);
         });
     }
+    publicForm.addEventListener('formdata', ({ formData }) => {
+        const answers = {};
+        for (const [name, value] of [...formData]) {
+            const field = /^answers\[(\d+)\](\[\])?$/.exec(name);
+            if (!field) continue;
+            if (field[2]) (answers[field[1]] ??= []).push(value);
+            else answers[field[1]] = value;
+            formData.delete(name);
+        }
+        formData.set('answer_payload', JSON.stringify(answers));
+    });
     publicForm.addEventListener('input', disabled);
     window.addEventListener('pageshow', disabled);
     disabled();

@@ -9,6 +9,23 @@ use Illuminate\Validation\Rule;
 
 class SubmissionRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $payload = $this->input('answer_payload');
+        if (is_string($payload)) {
+            $answers = json_decode($payload, true);
+            if (is_array($answers)) {
+                array_walk_recursive($answers, function (&$value) {
+                    if (is_string($value)) {
+                        $value = trim($value);
+                        $value = $value === '' ? null : $value;
+                    }
+                });
+            }
+            $this->merge(['answers' => $answers ?? false, 'answer_payload' => null]);
+        }
+    }
+
     public function validateAnswers(Poll $poll): array
     {
         $keys = $poll->questions->pluck('id')->all();
