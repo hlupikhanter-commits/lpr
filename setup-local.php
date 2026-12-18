@@ -24,20 +24,32 @@ function askLocal(string $prompt, string $default = '', bool $hidden = false): s
 
 function writeLocalConfig(): void
 {
-    echo "Запустите MySQL 8. В Laragon со стандартными настройками нажмите Enter три раза.\n";
+    echo "Включите MySQL 8 в OSPanel. Укажите имя модуля или его локальный IP.\n";
+    $defaultHost = '127.0.0.1';
+    foreach (['MySQL-8.4', 'MySQL-8.0'] as $module) {
+        if (is_dir('C:/OSPanel/modules/'.$module) && str_starts_with(gethostbyname($module), '127.')) {
+            $defaultHost = $module;
+            break;
+        }
+    }
+    $host = askLocal("Адрес MySQL [$defaultHost]: ", $defaultHost);
+    if (!preg_match('/^[a-zA-Z0-9.-]+$/D', $host) || !str_starts_with(gethostbyname($host), '127.')) {
+        throw new RuntimeException('Укажите локальный IP из OSPanel (127.x.x.x) или имя активного модуля MySQL.');
+    }
     $port = askLocal('Порт MySQL [3306]: ', '3306');
     $user = askLocal('Логин MySQL [root]: ', 'root');
     $password = askLocal('Пароль MySQL [пустой]: ', '', true);
     if (!ctype_digit($port) || (int) $port < 1 || (int) $port > 65535) {
         throw new RuntimeException('Недопустимый порт MySQL.');
     }
-    $pdo = new PDO("mysql:host=127.0.0.1;port={$port};charset=utf8mb4", $user, $password);
+    $pdo = new PDO("mysql:host={$host};port={$port};charset=utf8mb4", $user, $password);
     if (!str_starts_with($pdo->getAttribute(PDO::ATTR_SERVER_VERSION), '8.')) {
         throw new RuntimeException('Для задания выберите MySQL 8.x в настройках сервера.');
     }
     $pdo->exec('CREATE DATABASE IF NOT EXISTS admin_polls_v10 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
     $settings = [
         'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),
+        'DB_HOST' => $host,
         'DB_PORT' => $port,
         'DB_USERNAME' => $user,
         'DB_PASSWORD' => $password,

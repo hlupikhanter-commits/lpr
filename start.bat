@@ -8,12 +8,11 @@ if not exist "vendor\autoload.php" (
     goto fail
 )
 set "POLL_PHP="
+for %%V in (8.4 8.3 8.2) do if not defined POLL_PHP call :check "C:\OSPanel\modules\PHP-%%V\php.exe"
 for /f "delims=" %%P in ('where php.exe 2^>nul') do if not defined POLL_PHP call :check "%%P"
-for /d %%D in ("C:\laragon\bin\php\php-*") do if not defined POLL_PHP call :check "%%~fD\php.exe"
-if not defined POLL_PHP call :check "C:\xampp\php\php.exe"
 if not defined POLL_PHP (
     echo Нужен PHP 8.2 или новее с pdo_mysql и mbstring.
-    echo Если Laragon установлен в другую папку, запустите start.bat из терминала Laragon.
+    echo Запустите start.bat из терминала OSPanel с выбранным PHP 8.4.
     goto fail
 )
 echo Используется %POLL_PHP%
