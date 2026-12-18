@@ -3,72 +3,38 @@ setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
 title Admin Polls - 10
 pushd "%~dp0" || exit /b 1
-if not exist "compose.yaml" goto missing
-if not exist "artisan" goto missing
-docker compose version >nul 2>&1
-if errorlevel 1 goto install
-
-echo Проверка Docker Desktop...
-docker info >nul 2>&1
-if not errorlevel 1 goto ready
-if exist "%ProgramFiles%\Docker\Docker\Docker Desktop.exe" start "" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
-echo Дождитесь запуска Docker Desktop в режиме Linux-контейнеров.
-for /l %%i in (1,1,60) do (
-    timeout /t 3 /nobreak >nul
-    docker info >nul 2>&1
-    if not errorlevel 1 goto ready
+if not exist "vendor\autoload.php" (
+    echo Распакуйте весь архив вместе с папкой vendor.
+    goto fail
 )
-echo Docker недоступен. Запустите Docker Desktop и повторите попытку.
-goto fail
-
-:ready
-if exist ".env" goto database
-copy /y ".env.example" ".env" >nul || goto fail
-
-:database
-echo Запускаю MySQL. Первая сборка может занять несколько минут.
-docker compose up -d --wait db || goto fail
-if exist "vendor\autoload.php" goto key
-echo Устанавливаю зависимости Laravel...
-docker compose run --rm -T php composer install --prefer-dist --no-interaction --no-progress || goto fail
-
-:key
-findstr /r /b /c:"APP_KEY=." ".env" >nul
-if not errorlevel 1 goto migrate
-docker compose run --rm -T php php artisan key:generate --no-interaction || goto fail
-
-:migrate
-echo Проверяю структуру базы и начальные данные...
-docker compose run --rm -T php php artisan migrate --no-interaction || goto fail
-docker compose run --rm -T php php -r "require 'vendor/autoload.php'; $app = require 'bootstrap/app.php'; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if (App\Models\User::count() === 0 && App\Models\Category::count() === 0) { exit(Illuminate\Support\Facades\Artisan::call('db:seed')); }" || goto fail
-
-echo Запускаю сайт...
-docker compose up -d php || goto fail
-for /l %%i in (1,1,45) do (
-    curl.exe --noproxy "*" -fsS --max-time 3 -o NUL http://127.0.0.1:8000/admin/login 2>nul
-    if not errorlevel 1 goto open
-    timeout /t 2 /nobreak >nul
+set "POLL_PHP="
+for /f "delims=" %%P in ('where php.exe 2^>nul') do if not defined POLL_PHP call :check "%%P"
+for /d %%D in ("C:\laragon\bin\php\php-*") do if not defined POLL_PHP call :check "%%~fD\php.exe"
+if not defined POLL_PHP call :check "C:\xampp\php\php.exe"
+if not defined POLL_PHP (
+    echo Нужен PHP 8.2 или новее с pdo_mysql и mbstring.
+    echo Если Laragon установлен в другую папку, запустите start.bat из терминала Laragon.
+    goto fail
 )
-docker compose logs --tail 20 php
-echo Сайт не ответил. Проверьте сообщения выше и доступность порта 8000.
-goto fail
-
-:open
-echo Админ-панель доступна по адресу http://127.0.0.1:8000/admin
-start "" "http://127.0.0.1:8000/admin"
+echo Используется %POLL_PHP%
+"%POLL_PHP%" setup-local.php
+if errorlevel 1 goto fail
+echo Оставьте это окно открытым. Для остановки нажмите Ctrl+C.
+echo Админ-панель   http://127.0.0.1:8000/admin
+start "" /b powershell.exe -NoProfile -Command "$url='http://127.0.0.1:8000/admin'; for($i=0;$i -lt 30;$i++){try{$r=Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 2; if($r.StatusCode -eq 200){Start-Process $url;break}}catch{}; Start-Sleep -Seconds 1}"
+"%POLL_PHP%" artisan serve --host=127.0.0.1 --port=8000 --tries=1 --no-reload
+if errorlevel 1 goto fail
 popd
 exit /b 0
 
-:missing
-echo Полностью распакуйте архив и запустите start.bat из папки с compose.yaml.
-goto fail
-
-:install
-echo Установите Docker Desktop с Docker Compose и запустите этот файл снова.
-echo https://www.docker.com/products/docker-desktop/
+:check
+if not exist "%~1" exit /b 0
+"%~1" -r "exit(PHP_VERSION_ID >= 80200 && extension_loaded('pdo_mysql') && extension_loaded('mbstring') ? 0 : 1);" >nul 2>&1
+if not errorlevel 1 set "POLL_PHP=%~1"
+exit /b 0
 
 :fail
-echo Запуск прерван. Подробности указаны выше.
+echo Проверьте сообщения выше и инструкцию в README.md.
 pause
 popd
 exit /b 1
