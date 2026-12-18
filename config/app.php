@@ -52,6 +52,8 @@ return [
     |
     */
 
+    'poll_origin' => env('POLL_PUBLIC_URL'),
+
     'url' => env('APP_URL', 'http://localhost'),
 
     /*

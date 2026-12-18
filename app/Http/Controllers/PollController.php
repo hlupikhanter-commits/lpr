@@ -103,7 +103,8 @@ class PollController extends Controller
         $request->attributes->set('audit_action', 'publish');
         $editor->transition($poll, 'published');
 
-        return to_route('polls.show', $poll)->with('notice', 'Опрос опубликован.');
+        return to_route($request->input('return_to') === 'links' ? 'links.index' : 'polls.show', $poll)
+            ->with('notice', 'Опрос опубликован.');
     }
 
     public function close(Request $request, Poll $poll, PollEditor $editor)

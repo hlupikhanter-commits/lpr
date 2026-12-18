@@ -18,10 +18,8 @@ if not defined POLL_PHP (
 echo Используется %POLL_PHP%
 "%POLL_PHP%" setup-local.php
 if errorlevel 1 goto fail
-echo Оставьте это окно открытым. Для остановки нажмите Ctrl+C.
-echo Админ-панель   http://127.0.0.1:8000/admin
 start "" /b powershell.exe -NoProfile -Command "$url='http://127.0.0.1:8000/admin'; for($i=0;$i -lt 30;$i++){try{$r=Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 2; if($r.StatusCode -eq 200){Start-Process $url;break}}catch{}; Start-Sleep -Seconds 1}"
-"%POLL_PHP%" artisan serve --host=127.0.0.1 --port=8000 --tries=1 --no-reload
+"%POLL_PHP%" run-local.php
 if errorlevel 1 goto fail
 popd
 exit /b 0

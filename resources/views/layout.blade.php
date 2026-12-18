@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Опросы') · Admin Polls</title>
+    <title>@yield('title', 'Опросы') · {{ request()->routeIs('public.*') ? 'Опросы' : 'Admin Polls' }}</title>
     <link rel="stylesheet" href="{{ asset('polls.css') }}">
     <script defer src="{{ asset('polls.js') }}"></script>
 </head>
-@php($adminPage = request()->is('admin*') && auth()->check())
-<body class="{{ $adminPage ? 'workspace' : 'standalone' }}">
+@php($adminPage = request()->is('admin', 'admin/*') && auth()->check())
+<body class="{{ request()->routeIs('public.*') ? 'survey-site' : '' }} {{ $adminPage ? 'workspace' : 'standalone' }}">
 @if($adminPage)
     <aside class="sidebar">
         <a class="brand" href="{{ route('admin') }}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Admin Polls</a>
@@ -32,11 +32,17 @@
 @endif
 <main id="main" class="{{ $adminPage ? 'content' : 'public-content' }}">
     @unless($adminPage)
-        <div class="brand public-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Admin Polls</div>
+        <div class="brand public-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> {{ request()->is('admin/*') ? 'Admin Polls' : 'Опросы' }}</div>
     @endunless
     @if(session('notice'))
         <div class="notice" role="status">{{ session('notice') }}
-            @if(session('created_link')) <a href="{{ session('created_link') }}">{{ session('created_link') }}</a> @endif
+            @if(session('created_link'))
+                @if(session('link_ready'))
+                    <a target="_blank" rel="noopener noreferrer" href="{{ session('created_link') }}">{{ session('created_link') }}</a>
+                @else
+                    <span>{{ session('created_link') }}</span>
+                @endif
+            @endif
         </div>
     @endif
     @if(session('error')) <div class="notice error" role="alert">{{ session('error') }}</div> @endif

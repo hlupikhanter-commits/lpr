@@ -165,3 +165,19 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 9px; }
     .account form { grid-column: auto; }
     .content { padding-top: 20px; }
 }
+
+.survey-site {
+    --accent: #11685e;
+    --accent-dark: #084b43;
+    --accent-wash: #e0f6ef;
+    --line: #d6e6e2;
+    --ink: #142f31;
+    --muted: #526967;
+    background: linear-gradient(165deg, #d8f4eb, #f5faf9 400px);
+    color: var(--ink);
+}
+.survey-site .brand-mark { background: #60d1af; }
+.survey-site .choice:has(input:checked) { border-color: var(--accent); }
+.survey-site .public-heading h1 { max-width: 26ch; }
+.survey-site .poll-question { padding-top: 20px; }
+.survey-site .cards { gap: 22px; }

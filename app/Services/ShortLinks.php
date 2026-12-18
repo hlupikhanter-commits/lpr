@@ -15,6 +15,24 @@ class ShortLinks
 
     private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
 
+    public static function publicUrl(ShortLink $link): string
+    {
+        $origin = config('app.poll_origin') ?: request()->getSchemeAndHttpHost();
+
+        return rtrim($origin, '/').route('public.poll', $link->code, false);
+    }
+
+    public static function availability(Poll $poll): ?string
+    {
+        return match (true) {
+            $poll->status === 'draft' => 'Сейчас это черновик. Опубликуйте опрос, чтобы участники смогли открыть ссылку.',
+            $poll->ends_at?->lte(now()) => 'Период завершён. Измените дату окончания в настройках опроса.',
+            $poll->status === 'closed' => 'Опрос закрыт. Опубликуйте его снова для приёма ответов.',
+            $poll->starts_at?->isFuture() => 'Опрос откроется '.PollTime::show($poll->starts_at).' по Калининграду.',
+            default => null,
+        };
+    }
+
     public function create(Poll $poll, array $data): ShortLink
     {
         $data['expires_at'] = PollTime::local($data['expires_at'] ?? null);
